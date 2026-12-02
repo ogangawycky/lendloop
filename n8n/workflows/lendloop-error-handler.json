@@ -1,0 +1,34 @@
+{
+  "name": "LendLoop - Error handler",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "9d3f2e74-3c2a-4a4d-9e6c-3f4a5b6c7d01",
+      "name": "When a LendLoop workflow fails",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [0, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Make every failed run loud. Logs the essentials (no payload data) so failures\n// show up in the n8n logs as well as in the Executions list.\n// In production, replace the console line with a Slack/email alert node.\nconst e = $input.first().json;\nconst summary = {\n  workflow: e.workflow?.name,\n  executionId: e.execution?.id,\n  executionUrl: e.execution?.url,\n  failedNode: e.execution?.lastNodeExecuted,\n  message: e.execution?.error?.message,\n  at: new Date().toISOString(),\n};\nconsole.error('[LendLoop automation failure]', JSON.stringify(summary));\nreturn [{ json: summary }];"
+      },
+      "id": "9d3f2e74-3c2a-4a4d-9e6c-3f4a5b6c7d02",
+      "name": "Log failure",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [220, 300]
+    }
+  ],
+  "connections": {
+    "When a LendLoop workflow fails": {
+      "main": [[{ "node": "Log failure", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}

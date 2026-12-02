@@ -1,0 +1,27 @@
+# Self-hosted n8n for LendLoop's automations.
+#   cp .env.n8n.example .env.n8n   # then fill in the values
+#   docker compose up -d           # n8n on http://localhost:5678
+services:
+  n8n:
+    # Pin a tested version (e.g. docker.n8n.io/n8nio/n8n:<version>) before production.
+    image: docker.n8n.io/n8nio/n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    env_file: .env.n8n
+    environment:
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - GENERIC_TIMEZONE=UTC
+      - TZ=UTC
+      # Code nodes need crypto for HMAC and read secrets from env, not from workflow JSON.
+      - NODE_FUNCTION_ALLOW_BUILTIN=crypto
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+      # Lets a locally running Convex backend be reached as host.docker.internal.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - n8n_data:/home/node/.n8n
+
+volumes:
+  n8n_data:
